@@ -506,9 +506,9 @@ export default function ProductionDesk() {
             <p>Commercial Print / Packaging / DTF Transfers / Custom Production</p>
             <div className="footer-contact-list" role="group" aria-label="Production contacts">
               <p className="micro-label">Production contacts</p>
-              <a className="footer-contact-link" href="tel:+923008886888" aria-label="Call Amjad Rubbani, owner, at 0300 888 6888">
+              <a className="footer-contact-link" href="tel:+923008886888" aria-label="Call Amjad Pervaiz, owner, at 0300 888 6888">
                 <span className="footer-contact-role">Owner</span>
-                <strong>Amjad Rubbani</strong>
+                <strong>Amjad Pervaiz</strong>
                 <span className="footer-contact-number">0300 888 6888</span>
               </a>
               <a className="footer-contact-link" href="tel:+923088999988" aria-label="Call Ali Hamza, production head, at 0308 899 9988">

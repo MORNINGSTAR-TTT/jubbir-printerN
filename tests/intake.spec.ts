@@ -292,3 +292,51 @@ test('shared drawer and page assets work on every interior route', async ({ page
   }
   expect(errors).toEqual([]);
 });
+
+test('job drawer makes background content inert and restores previous inert states', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const main = document.querySelector('main');
+    if (!(main instanceof HTMLElement)) throw new Error('Main content was not found');
+    main.inert = true;
+  });
+
+  await page.locator('.header-cta').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+
+  const activeStates = await page.evaluate(() => {
+    const shell = document.querySelector('.site-shell');
+    const header = shell?.querySelector('.site-header');
+    const main = shell?.querySelector('main');
+    const backdrop = shell?.querySelector('.drawer-backdrop');
+    return {
+      headerInert: header instanceof HTMLElement ? header.inert : null,
+      mainInert: main instanceof HTMLElement ? main.inert : null,
+      backdropInert: backdrop instanceof HTMLElement ? backdrop.inert : null,
+    };
+  });
+
+  expect(activeStates).toEqual({
+    headerInert: true,
+    mainInert: true,
+    backdropInert: false,
+  });
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  const restoredStates = await page.evaluate(() => {
+    const shell = document.querySelector('.site-shell');
+    const header = shell?.querySelector('.site-header');
+    const main = shell?.querySelector('main');
+    return {
+      headerInert: header instanceof HTMLElement ? header.inert : null,
+      mainInert: main instanceof HTMLElement ? main.inert : null,
+    };
+  });
+
+  expect(restoredStates).toEqual({
+    headerInert: false,
+    mainInert: true,
+  });
+});

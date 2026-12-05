@@ -54,6 +54,19 @@ export function JobDrawer({ open, onClose }: JobDrawerProps) {
 
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
+    const drawer = drawerRef.current;
+    const drawerParent = drawer?.parentElement;
+    const backdrop = drawer?.previousElementSibling;
+    const previousInertStates = new Map<HTMLElement, boolean>();
+
+    if (drawerParent) {
+      for (const sibling of Array.from(drawerParent.children)) {
+        if (sibling === drawer || sibling === backdrop || !(sibling instanceof HTMLElement)) continue;
+        previousInertStates.set(sibling, sibling.inert);
+        sibling.inert = true;
+      }
+    }
+
     document.body.style.overflow = 'hidden';
     const focusTimer = window.setTimeout(() => closeButtonRef.current?.focus(), 0);
 
@@ -90,6 +103,9 @@ export function JobDrawer({ open, onClose }: JobDrawerProps) {
       window.clearTimeout(focusTimer);
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', handleKeyDown);
+      for (const [element, wasInert] of previousInertStates) {
+        element.inert = wasInert;
+      }
       previousFocusRef.current?.focus();
     };
   }, [onClose, open]);
